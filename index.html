@@ -1,0 +1,263 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Hora de Escrever</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one syllable per screen on a ruled writing sheet, big touch targets for small hands. */
+:root{
+  --bg:#f4f8fb; --card:#ffffff; --ink:#2f4a60; --muted:#6c8394; --line:#e3ebf1;
+  --rule:#b9d8ec; --rule-mid:#d3e5f1; --margin:#f1c8c8;
+  --dots:#6f93ab; --brush:rgba(240,168,70,.85); --start:#e0902f;
+  --accent:#3f8fc2; --accent-shadow:#2f729e; --accent-ink:#ffffff;
+  --warm:#fff3dc; --warm-ink:#9a6220; --good:#2f8a64; --chip:#edf4f9;
+  --font:"Nunito","Trebuchet MS",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#15202a; --card:#1d2b37; --ink:#e4eef5; --muted:#9bb0bf; --line:#2c3d4b;
+  --rule:#41647c; --rule-mid:#34505f; --margin:#6b4a4a;
+  --dots:#9cc3dc; --brush:rgba(246,184,92,.85); --start:#f2ae58;
+  --accent:#5aa9dc; --accent-shadow:#3b7ea8; --accent-ink:#0f1b24;
+  --warm:#3a3022; --warm-ink:#f0c58a; --good:#6fd0a2; --chip:#26384a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#15202a; --card:#1d2b37; --ink:#e4eef5; --muted:#9bb0bf; --line:#2c3d4b;
+  --rule:#41647c; --rule-mid:#34505f; --margin:#6b4a4a;
+  --dots:#9cc3dc; --brush:rgba(246,184,92,.85); --start:#f2ae58;
+  --accent:#5aa9dc; --accent-shadow:#3b7ea8; --accent-ink:#0f1b24;
+  --warm:#3a3022; --warm-ink:#f0c58a; --good:#6fd0a2; --chip:#26384a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);padding-block:20px 28px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,p{margin:0}
+.app{max-width:900px;margin:0 auto;display:grid;gap:16px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.top h1{font-size:clamp(24px,4vw,32px);font-weight:900;text-wrap:balance}
+.top p{color:var(--muted);font-size:15px;margin-top:4px}
+.prog{width:min(260px,100%)}
+.prog-label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:700}
+.prog-label strong{color:var(--accent);font-variant-numeric:tabular-nums}
+.track{height:10px;border-radius:10px;background:var(--line);overflow:hidden}
+.fill{height:100%;width:0;background:var(--accent);border-radius:10px;transition:width .3s}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{font:inherit;font-weight:900;font-size:16px;min-width:52px;padding:10px 16px;border-radius:12px;border:2px solid var(--line);
+  background:var(--card);color:var(--ink);cursor:pointer}
+.tab[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tab:focus-visible,.btn:focus-visible{outline:3px solid var(--start);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(14px,3vw,26px);display:grid;gap:12px;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.fam{font-size:12px;letter-spacing:1.5px;font-weight:900;color:var(--warm-ink)}
+.head h3{font-size:30px;font-weight:900;margin-top:2px}
+.count{font-size:13px;font-weight:800;color:var(--muted);background:var(--chip);border-radius:20px;padding:7px 13px;font-variant-numeric:tabular-nums}
+.paper{position:relative;height:clamp(260px,46vw,380px);border:1px solid var(--line);border-radius:12px;overflow:hidden;touch-action:none;background:var(--card)}
+.ml{position:absolute;top:0;bottom:0;left:7%;border-left:2px solid var(--margin)}
+.gl{position:absolute;left:9%;right:4%;border-top:2px solid var(--rule);pointer-events:none}
+.gl.a{top:22%}.gl.b{top:50%;border-top:2px dashed var(--rule-mid)}.gl.c{top:78%}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.hint{position:absolute;pointer-events:none;color:var(--start);font-weight:800;font-size:12px;display:flex;align-items:center;gap:5px;transition:opacity .2s}
+.hint i{width:14px;height:14px;border-radius:50%;background:var(--start);display:block}
+.msg{text-align:center;min-height:24px;font-size:15px;font-weight:700;color:var(--muted)}
+.msg.good{color:var(--good)}
+.ctl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{font:inherit;border:0;border-radius:14px;padding:14px 20px;font-weight:900;font-size:15px;cursor:pointer;min-height:48px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.l{background:var(--chip);color:var(--ink)}.btn.r{background:var(--warm);color:var(--warm-ink)}
+.btn.p{background:var(--accent);color:var(--accent-ink);box-shadow:0 4px 0 var(--accent-shadow)}
+.cele{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 88%,transparent);overflow:hidden}
+.cele.show{display:flex}
+.cele .box{position:relative;z-index:2;text-align:center;background:var(--card);border:2px solid var(--line);border-radius:26px;padding:26px 44px}
+.cele h2{font-size:34px;color:var(--good);font-weight:900}.cele p{font-size:19px;color:var(--muted);margin-top:4px}
+.cele .st{font-size:50px;display:block}
+.rain{position:absolute;inset:0;pointer-events:none}
+.fall{position:absolute;top:-70px;left:var(--l);font-size:var(--s);animation:fall var(--d) linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(600deg)}}
+@media (prefers-reduced-motion:reduce){.fall{animation-duration:0s;display:none}.fill{transition:none}}
+@media (max-width:520px){.ctl .btn{flex:1;padding:12px 8px}.cele .box{padding:22px 28px}}
+
+/* ---- Cores e vida ---- */
+:root{
+  --cL:light-dark(#2d9cdb,#5ab8f2); --cLs:light-dark(#1f77ab,#2f7fae); --cLt:light-dark(#dff1fd,#1e3a50);
+  --cB:light-dark(#f2994a,#f6b26b); --cBs:light-dark(#c4691f,#b5772f); --cBt:light-dark(#ffead6,#4a3520);
+  --cM:light-dark(#eb5fa0,#f58abb); --cMs:light-dark(#bb3b78,#b0477c); --cMt:light-dark(#ffe0ee,#4a2438);
+  --cV:light-dark(#35b574,#6fd4a0); --cVs:light-dark(#238858,#2f8a5f); --cVt:light-dark(#d9f6e6,#1f4636);
+  --onfc:light-dark(#ffffff,#10202c);
+}
+body[data-fam="L"]{--fc:var(--cL);--fcs:var(--cLs);--fct:var(--cLt)}
+body[data-fam="B"]{--fc:var(--cB);--fcs:var(--cBs);--fct:var(--cBt)}
+body[data-fam="M"]{--fc:var(--cM);--fcs:var(--cMs);--fct:var(--cMt)}
+body[data-fam="V"]{--fc:var(--cV);--fcs:var(--cVs);--fct:var(--cVt)}
+body{
+  background-image:
+    radial-gradient(circle at 6% 4%,light-dark(#ffe7a8,#4a3d1c) 0,transparent 30%),
+    radial-gradient(circle at 96% 10%,light-dark(#ffc9de,#4a2a3b) 0,transparent 32%),
+    radial-gradient(circle at 92% 96%,light-dark(#c7f0d8,#1f4333) 0,transparent 34%),
+    radial-gradient(circle at 4% 92%,light-dark(#c9e4ff,#1f3550) 0,transparent 32%);
+  background-attachment:fixed;position:relative;overflow-x:hidden}
+.app{position:relative;z-index:1}
+.top h1{font-size:clamp(28px,6vw,42px);letter-spacing:.5px}
+.top h1 span{display:inline-block}
+.top h1 .pen{display:inline-block;animation:wig 1.6s ease-in-out infinite;transform-origin:20% 90%}
+@keyframes wig{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(14deg)}}
+.fill{background:linear-gradient(90deg,#2d9cdb,#35b574,#f2c94c,#f2994a,#eb5fa0)}
+.track{height:14px;background:var(--card);border:2px solid var(--line)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:0;line-height:1.1;font-size:22px;min-width:64px;padding:9px 18px;
+  background:var(--tt);border:3px solid var(--tc);color:var(--ink);transition:transform .15s;box-shadow:0 4px 0 var(--tc)}
+.tab small{font-size:11px;font-weight:800;opacity:.8}
+.tab:hover{transform:translateY(-3px) rotate(-2deg)}
+.tab[data-f="L"]{--tc:var(--cL);--tt:var(--cLt)}.tab[data-f="B"]{--tc:var(--cB);--tt:var(--cBt)}
+.tab[data-f="M"]{--tc:var(--cM);--tt:var(--cMt)}.tab[data-f="V"]{--tc:var(--cV);--tt:var(--cVt)}
+.tab[aria-current="true"]{background:var(--tc);border-color:var(--tc);color:var(--onfc);transform:translateY(-3px) scale(1.06)}
+.card{border:3px solid var(--fc);box-shadow:0 8px 0 var(--fct),0 0 0 6px var(--fct)}
+.fam{color:var(--fc);font-size:13px}
+.head h3{font-size:46px;color:var(--fc);line-height:1}
+.count{background:var(--fct);color:var(--ink)}
+.paper{background:linear-gradient(var(--card),var(--card));border:2px solid var(--fct)}
+.hint i{animation:blink 1s ease-in-out infinite}
+@keyframes blink{50%{transform:scale(1.5)}}
+.btn{transition:transform .15s}.btn:hover:not(:disabled){transform:translateY(-2px)}
+.btn.p{background:var(--fc);color:var(--onfc);box-shadow:0 4px 0 var(--fcs)}
+.btn.p:not(:disabled){animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+.msg{font-size:16px}
+.deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.deco span{position:absolute;left:var(--x);top:var(--y);font-size:var(--z);opacity:.85;animation:flt var(--t) ease-in-out infinite alternate}
+@keyframes flt{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-16px) rotate(8deg)}}
+.cele .box{border-color:var(--fc);box-shadow:0 0 0 8px var(--fct)}
+@media (prefers-reduced-motion:reduce){.top h1 .pen,.hint i,.btn.p:not(:disabled),.deco span{animation:none}}
+</style>
+
+<main class="app">
+  <header class="top">
+    <div>
+      <h1>Hora de escrever!</h1>
+      <p>Jardim 2 · Passe o dedo por cima dos pontinhos.</p>
+    </div>
+    <div class="prog">
+      <div class="prog-label"><span>Seu progresso</span><strong id="progText">0 de 20</strong></div>
+      <div class="track"><div class="fill" id="fill"></div></div>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="Famílias de sílabas"></nav>
+
+  <section class="card">
+    <div class="head">
+      <div><span class="fam" id="fam">FAMÍLIA DO L</span><h3 id="title">LA</h3></div>
+      <div class="count" id="count">1 / 20</div>
+    </div>
+    <div class="paper" id="paper">
+      <div class="ml"></div><div class="gl a"></div><div class="gl b"></div><div class="gl c"></div>
+      <canvas id="cv" aria-label="Área para cobrir a sílaba pontilhada"></canvas>
+      <div class="hint" id="hint"><i></i>Comece aqui</div>
+    </div>
+    <div class="msg" id="msg" aria-live="polite">Você consegue! Cubra os pontinhos.</div>
+    <div class="ctl">
+      <button class="btn l" id="prev" type="button">← Voltar</button>
+      <button class="btn r" id="clear" type="button">↻ Recomeçar</button>
+      <button class="btn p" id="next" type="button" disabled>Próxima →</button>
+    </div>
+  </section>
+</main>
+
+<div class="cele" id="cele" aria-hidden="true">
+  <div class="box"><span class="st">⭐</span><h2>MUITO BEM!</h2><p>Você conseguiu!</p></div>
+  <div class="rain" id="rain"></div>
+</div>
+
+<script>
+const families=[["L","LA LE LI LO LU"],["B","BA BE BI BO BU"],["M","MA ME MI MO MU"],["V","VA VE VI VO VU"]];
+const items=families.flatMap(([f,s])=>s.split(" ").map(x=>({f,s:x})));
+const $=id=>document.getElementById(id);
+const cv=$("cv"),ctx=cv.getContext("2d"),paper=$("paper");
+let idx=0,done=new Set(),targets=[],covered=new Set(),drawing=false,last=null,dist=0,startAt=0;
+// Resolves a color token (may use light-dark()) to a plain rgb() value the canvas understands.
+const css=n=>{const e=document.createElement("i");e.style.color=`var(${n})`;document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c};
+
+function tabs(){
+  $("tabs").innerHTML="";
+  families.forEach(([f,s],i)=>{
+    const b=document.createElement("button");b.type="button";b.className="tab";b.dataset.f=f;b.innerHTML=`${f}<small></small>`;
+    b.setAttribute("aria-label","Família do "+f);
+    b.onclick=()=>{idx=items.findIndex(x=>x.f===f);ui()};
+    $("tabs").appendChild(b);
+  });
+}
+function font(w,h){return `900 ${Math.min(h*.5,w*.3)}px Arial, Helvetica, sans-serif`}
+function guide(){
+  const w=paper.clientWidth,h=paper.clientHeight,dpr=cv.width/w,t=items[idx].s;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  const lw=Math.max(3,Math.min(h*.011,5)),gap=Math.max(6,h*.02);
+  const draw=col=>{ctx.font=font(w,h);ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineWidth=lw;ctx.lineCap="round";
+    ctx.setLineDash([1,gap]);ctx.strokeStyle=col;ctx.strokeText(t,w/2,h*.5);ctx.setLineDash([])};
+  draw("#000");
+  const px=ctx.getImageData(0,0,cv.width,cv.height).data;targets=[];
+  for(let y=0;y<cv.height;y+=3)for(let x=0;x<cv.width;x+=3)if(px[(y*cv.width+x)*4+3]>80)targets.push({x:x/dpr,y:y/dpr});
+  const xs=targets.map(q=>q.x),x0=Math.min(...xs),x1=Math.max(...xs);
+  targets.forEach(q=>{q.s=Math.min(11,Math.floor((q.x-x0)/(x1-x0+1)*12))});
+  ctx.clearRect(0,0,w,h);draw(css("--fc")||css("--dots"));
+  covered.clear();dist=0;startAt=0;
+  // Place the "start here" marker at the left edge of the first letter.
+  const m=ctx.measureText(t),hint=$("hint");
+  hint.style.left=Math.max(10,w/2-m.width/2-6)+"px";hint.style.top=Math.max(4,h*.5-m.actualBoundingBoxAscent-26)+"px";
+}
+function size(){
+  const r=paper.getBoundingClientRect(),d=Math.max(1,devicePixelRatio||1);
+  cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);guide();
+}
+function ui(){
+  const it=items[idx],ok=done.has(idx);
+  document.body.dataset.fam=it.f;
+  [...$("tabs").children].forEach((b,i)=>{const f=families[i][0],t=items.filter(x=>x.f===f).length,n=items.filter((x,j)=>x.f===f&&done.has(j)).length;b.lastChild.textContent=`${n}/${t} ⭐`});
+  $("fam").textContent="FAMÍLIA DO "+it.f;$("title").textContent=it.s;$("count").textContent=`${idx+1} / ${items.length}`;
+  $("progText").textContent=`${done.size} de ${items.length}`;$("fill").style.width=done.size/items.length*100+"%";
+  $("prev").disabled=idx===0;$("next").disabled=!ok;
+  $("msg").textContent=ok?"Muito bem! Sílaba concluída!":"Você consegue! Cubra os pontinhos.";
+  $("msg").classList.toggle("good",ok);$("hint").style.opacity=ok?0:1;
+  [...$("tabs").children].forEach((b,i)=>b.setAttribute("aria-current",families[i][0]===it.f));
+  guide();
+}
+function pos(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function mark(p){
+  targets.forEach((q,i)=>{if(!covered.has(i)&&Math.hypot(q.x-p.x,q.y-p.y)<7)covered.add(i)});
+  if(!done.has(idx)&&covered.size/Math.max(1,targets.length)>=.95&&dist>=200&&Date.now()-startAt>=1500&&allParts())finish();
+}
+// Every vertical slice of the syllable (about one stroke wide) must be covered, so the last letter cannot be skipped.
+function allParts(){
+  const N=12,tot=new Array(N).fill(0),got=new Array(N).fill(0);
+  targets.forEach((q,i)=>{tot[q.s]++;if(covered.has(i))got[q.s]++});
+  return tot.every((t,s)=>t===0||got[s]/t>=.93);
+}
+function seg(a,b){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x+.1,b.y+.1);ctx.lineWidth=7;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle=`hsla(${(dist*1.3)%360},90%,58%,.92)`;ctx.stroke()}
+cv.addEventListener("pointerdown",e=>{e.preventDefault();drawing=true;last=pos(e);if(!startAt)startAt=Date.now();cv.setPointerCapture(e.pointerId);seg(last,last);mark(last)});
+cv.addEventListener("pointermove",e=>{
+  if(!drawing)return;e.preventDefault();const p=pos(e);seg(last,p);
+  const d=Math.hypot(p.x-last.x,p.y-last.y),n=Math.max(1,Math.ceil(d/5));dist+=Math.min(d,40);
+  for(let i=0;i<=n;i++)mark({x:last.x+(p.x-last.x)*i/n,y:last.y+(p.y-last.y)*i/n});last=p});
+const up=()=>{drawing=false;last=null};
+cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+function finish(){
+  done.add(idx);ui();
+  const c=$("cele"),r=$("rain");c.classList.add("show");c.setAttribute("aria-hidden","false");r.innerHTML="";
+  const th=["✏️","🧽","📏","🖍️","📚","✂️","🖊️","📐","🖌️"];
+  for(let i=0;i<30;i++){const s=document.createElement("span");s.className="fall";s.textContent=th[i%th.length];
+    s.style.setProperty("--l",Math.random()*100+"%");s.style.setProperty("--d",2.4+Math.random()*2.2+"s");
+    s.style.setProperty("--s",22+Math.random()*22+"px");s.style.animationDelay=Math.random()*.6+"s";r.appendChild(s)}
+  const from=idx;
+  setTimeout(()=>{c.classList.remove("show");c.setAttribute("aria-hidden","true");
+    if(idx!==from)return;
+    if(idx<items.length-1){idx++;ui()}
+    else{$("msg").textContent="Parabéns! Você terminou todas as sílabas!";$("msg").classList.add("good")}
+  },2400);
+}
+$("clear").onclick=()=>guide();
+$("prev").onclick=()=>{if(idx>0){idx--;ui()}};
+$("next").onclick=()=>{if(idx<items.length-1){idx++;ui()}else{$("msg").textContent="Parabéns! Você terminou todas as sílabas!";$("msg").classList.add("good")}};
+addEventListener("resize",size);
+tabs();size();ui();
+{const h=document.querySelector(".top h1"),t=h.textContent;h.setAttribute("aria-label",t);h.innerHTML="";
+ [...t].forEach((c,i)=>{const s=document.createElement("span");s.setAttribute("aria-hidden","true");s.textContent=c===" "?" ":c;s.style.color=`hsl(${(i*37+200)%360} 72% 52%)`;h.appendChild(s)});
+ const p=document.createElement("span");p.className="pen";p.setAttribute("aria-hidden","true");p.textContent=" ✏️";h.appendChild(p);
+ const d=document.createElement("div");d.className="deco";d.setAttribute("aria-hidden","true");
+ [["☁️","4%","14%","46px","5s"],["⭐","90%","28%","34px","3.2s"],["🌈","84%","62%","48px","4.4s"],["🎈","3%","58%","40px","3.8s"],["🦋","92%","86%","34px","3s"],["🍎","6%","88%","34px","4.8s"]]
+  .forEach(([e,x,y,z,tm])=>{const s=document.createElement("span");s.textContent=e;s.style.cssText=`--x:${x};--y:${y};--z:${z};--t:${tm}`;d.appendChild(s)});
+ document.body.appendChild(d);}
+</script>
+
+</body></html>
